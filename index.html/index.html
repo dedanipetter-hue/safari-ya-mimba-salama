@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safari ya Mimba Salama - Premium ANC Online</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #fff0f5;
+}
+header {
+    background: #ff4d88;
+    color: white;
+    padding: 15px;
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+}
+.container {
+    padding: 15px;
+}
+.card {
+    background: white;
+    margin: 10px 0;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 6px;
+    background: #ff4d88;
+    color: white;
+    cursor: pointer;
+}
+input, select {
+    padding: 8px;
+    width: 95%;
+    margin: 5px 0;
+}
+.alert {
+    color: red;
+    font-weight: bold;
+}
+.good {
+    color: green;
+    font-weight: bold;
+}
+canvas {
+    width: 100%;
+    height: 200px;
+    margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<header>🌸 Safari ya Mimba Salama - Premium ANC</header>
+
+<div class="container">
+
+<!-- PROFILE -->
+<div class="card">
+<h3>👩 Profile ya Mama</h3>
+<input type="text" id="nameInput" placeholder="Andika jina la mama"><br>
+<input type="date" id="lmpInput"><br>
+<button onclick="saveProfile()">Hifadhi Profile</button>
+<p id="profileResult"></p>
+</div>
+
+<!-- PREGNANCY TRACKING -->
+<div class="card">
+<h3>🤰 Maendeleo ya Mimba (Weekly)</h3>
+<button onclick="updateGraph()">Angalia Graph</button>
+<canvas id="pregnancyGraph"></canvas>
+<p id="weeklyInfo"></p>
+</div>
+
+<!-- GUIDED RISK CHECK -->
+<div class="card">
+<h3>❓ Guided Risk Check</h3>
+<div style="display:flex; flex-wrap:wrap; justify-content:space-between;">
+  <div style="flex:48%; margin-bottom:10px;">
+    <label>1️⃣ Kutokwa damu?</label><br>
+    <select id="bleeding" style="width:100%;">
+      <option value="0">Hapana</option>
+      <option value="2">Ndiyo</option>
+    </select>
+  </div>
+  <div style="flex:48%; margin-bottom:10px;">
+    <label>2️⃣ Maumivu makali ya tumbo?</label><br>
+    <select id="pain" style="width:100%;">
+      <option value="0">Hapana</option>
+      <option value="2">Ndiyo</option>
+    </select>
+  </div>
+  <div style="flex:48%; margin-bottom:10px;">
+    <label>3️⃣ Homa kali?</label><br>
+    <select id="fever" style="width:100%;">
+      <option value="0">Hapana</option>
+      <option value="1">Ndiyo</option>
+    </select>
+  </div>
+  <div style="flex:48%; margin-bottom:10px;">
+    <label>4️⃣ Mtoto kucheza kawaida?</label><br>
+    <select id="movement" style="width:100%;">
+      <option value="0">Ndiyo</option>
+      <option value="2">Hapana</option>
+    </select>
+  </div>
+  <div style="flex:48%; margin-bottom:10px;">
+    <label>5️⃣ Kuvimba uso/miguu + kichwa?</label><br>
+    <select id="swelling" style="width:100%;">
+      <option value="0">Hapana</option>
+      <option value="2">Ndiyo</option>
+    </select>
+  </div>
+</div>
+<button onclick="checkRisk()">Angalia Hatari</button>
+<p id="riskResult"></p>
+</div>
+
+<!-- ANC TRACKER -->
+<div class="card">
+<h3>📊 ANC Tracker</h3>
+<label>Uzito (kg)</label>
+<input type="number" id="weightInput"><br>
+<button onclick="saveWeight()">Hifadhi</button>
+<p id="weightResult"></p>
+
+<label>BP (mmHg)</label>
+<input type="text" id="bpInput" placeholder="120/80"><br>
+<button onclick="saveBP()">Hifadhi</button>
+<p id="bpResult"></p>
+
+<label>Supplements / Vitamins</label>
+<input type="text" id="supplementsInput"><br>
+<button onclick="saveSupplements()">Hifadhi</button>
+<p id="supplementsResult"></p>
+</div>
+
+<!-- PREMIUM / PAYMENT -->
+<div class="card" id="paymentCard">
+<h3>💳 Premium Access</h3>
+<p>Ili kuendelea kutumia app hii kwa siku, tafadhali lipa Sh 2,000</p>
+<a href="https://wa.me/255617149904?text=Salaam%2C%20nataka%20kufungua%20Safari%20ya%20Mimba%20Salama%20app" target="_blank">
+<button>📱 Wasiliana WhatsApp</button>
+</a>
+<p id="premiumStatus"></p>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// ===== PROFILE WITH EDD & LIVE COUNTDOWN =====
+function saveProfile(){
+    let name = document.getElementById("nameInput").value;
+    let lmp = document.getElementById("lmpInput").value;
+    if(!name || !lmp){ alert("Jaza zote"); return; }
+    localStorage.setItem("name", name);
+    localStorage.setItem("lmp", lmp);
+    showProfile();
+}
+
+function showProfile(){
+    let name = localStorage.getItem("name");
+    let lmp = localStorage.getItem("lmp");
+    if(name && lmp){
+        let edd = calculateEDD(lmp);
+        let countdown = calculateCountdown(edd);
+        document.getElementById("profileResult").innerHTML =
+            "Mama: <b>"+name+"</b><br>" +
+            "LMP: <b>"+lmp+"</b><br>" +
+            "EDD: <b>"+edd+"</b><br>" +
+            "Time to delivery: <b id='countdownText'>"+countdown+"</b>";
+        calculatePregnancy();
+
+        // Auto-update countdown hourly
+        setInterval(updateCountdown, 1000*60*60);
+    }
+}
+
+function calculateEDD(lmpStr){
+    let lmp = new Date(lmpStr);
+    let edd = new Date(lmp.getTime() + 280*24*60*60*1000);
+    let day = ("0"+edd.getDate()).slice(-2);
+    let month = ("0"+(edd.getMonth()+1)).slice(-2);
+    let year = edd.getFullYear();
+    return day+"-"+month+"-"+year;
+}
+
+function calculateCountdown(eddStr){
+    let parts = eddStr.split("-");
+    let edd = new Date(parts[2], parts[1]-1, parts[0]);
+    let today = new Date();
+    let diffTime = edd - today;
+    if(diffTime < 0) return "Imeshalipia";
+    let diffDays = Math.floor(diffTime / (1000*60*60*24));
+    let weeks = Math.floor(diffDays / 7);
+    let days = diffDays % 7;
+    return weeks+" wiki na "+days+" siku";
+}
+
+function updateCountdown(){
+    let profileDiv = document.getElementById("profileResult");
+    if(!profileDiv) return;
+    let eddLine = profileDiv.innerHTML.split("<br>")[2];
+    let edd = eddLine.replace("EDD: <b>","").replace("</b>","");
+    let countdownText = calculateCountdown(edd);
+    document.getElementById("countdownText").innerText = countdownText;
+}
+
+// ===== PREGNANCY TRACKING + GRAPH =====
+function calculatePregnancy(){
+    let lmpStr = localStorage.getItem("lmp");
+    if(!lmpStr) return;
+    let lmp = new Date(lmpStr);
+    let today = new Date();
+    let diffDays = Math.floor((today - lmp)/(1000*60*60*24));
+    let weeks = Math.floor(diffDays/7);
+    localStorage.setItem("pregWeeks", weeks);
+}
+
+function updateGraph(){
+    let weeks = parseInt(localStorage.getItem("pregWeeks")) || 0;
+    let labels = [], data = [];
+    for(let i=1;i<=weeks;i++){
+        labels.push("Wiki "+i);
+        if(i<=12) data.push(1);
+        else if(i<=27) data.push(2);
+        else data.push(3);
+    }
+    const ctx = document.getElementById('pregnancyGraph').getContext('2d');
+    new Chart(ctx,{
+        type:'line',
+        data:{labels:labels,datasets:[{label:'Trimester Stage',data:data,borderColor:'#ff4d88',fill:false,tension:0.2}]},
+        options:{responsive:true,scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}
+    });
+}
+
+// ===== GUIDED RISK CHECK =====
+function checkRisk(){
+    let score = 0;
+    score += parseInt(document.getElementById("bleeding").value);
+    score += parseInt(document.getElementById("pain").value);
+    score += parseInt(document.getElementById("fever").value);
+    score += parseInt(document.getElementById("movement").value);
+    score += parseInt(document.getElementById("swelling").value);
+
+    let result = "";
+    if(score >=6) result = "⚠️ Hatari kubwa! Tafadhali tafuta hospitali mara moja!";
+    else if(score>=3) result = "⚠️ Hatari ya wastani. Angalia kwa makini na wasiliana na daktari.";
+    else result = "✅ Hatari ndogo. Endelea kufuatilia maendeleo ya mimba.";
+    document.getElementById("riskResult").innerText = result;
+}
+
+// ===== ANC TRACKER =====
+function saveWeight(){let w=document.getElementById("weightInput").value;if(!w)return; localStorage.setItem("weight",w);document.getElementById("weightResult").innerText="Uzito: "+w+" kg";}
+function saveBP(){let bp=document.getElementById("bpInput").value;if(!bp)return; localStorage.setItem("bp",bp);document.getElementById("bpResult").innerText="BP: "+bp;}
+function saveSupplements(){let s=document.getElementById("supplementsInput").value;if(!s)return; localStorage.setItem("supplements",s);document.getElementById("supplementsResult").innerText="Supplements: "+s;}
+
+// ===== PREMIUM =====
+let isPremium = localStorage.getItem("premiumStatus") || "no";
+const premiumCard = document.getElementById("paymentCard");
+const premiumText = document.getElementById("premiumStatus");
+function updatePremiumUI(){
+    if(isPremium==="yes"){premiumCard.style.display="none"; premiumText.innerText="🔥 Premium imefunguliwa kwa leo!";}
+    else{premiumCard.style.display="block"; premiumText.innerText="";}
+}
+updatePremiumUI();
+function activatePremium(){
+    localStorage.setItem("premiumStatus","yes"); isPremium="yes"; updatePremiumUI();
+    setTimeout(()=>{localStorage.setItem("premiumStatus","no"); isPremium="no"; updatePremiumUI(); alert("Premium imeisha. Tafadhali lipa tena ili kuendelea.");},24*60*60*1000);
+}
+
+// Show profile on load
+showProfile();
+</script>
+
+</body>
+</html>

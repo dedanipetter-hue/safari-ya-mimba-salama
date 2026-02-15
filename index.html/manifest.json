@@ -1,0 +1,21 @@
+
+{
+  "name": "Safari ya Mimba Salama",
+  "short_name": "MimbaSalama",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#fff0f5",
+  "theme_color": "#ff4d88",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
